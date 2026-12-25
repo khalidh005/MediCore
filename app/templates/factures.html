@@ -1,0 +1,170 @@
+{% extends "base.html" %}
+{% block title %}Facturation — MediCore{% endblock %}
+{% block content %}
+{% set ns = namespace(en_retard=0, a_venir=0, total_reste=0, total_paye=0) %}
+{% for r in rows %}
+  {% set ns.total_reste = ns.total_reste + (r.reste_a_payer|float) %}
+  {% set ns.total_paye = ns.total_paye + (r.total_paye|float) %}
+  {% if r.jours_retard > 0 %}
+    {% set ns.en_retard = ns.en_retard + 1 %}
+  {% else %}
+    {% set ns.a_venir = ns.a_venir + 1 %}
+  {% endif %}
+{% endfor %}
+
+<div class="page-header">
+  <div>
+    <h1>Factures impayées</h1>
+    <p>Suivi des soldes restants et échéances patients</p>
+  </div>
+</div>
+
+<!-- Real-data KPI cards -->
+<section class="stats-grid" aria-label="Synthèse de facturation">
+  <article class="card stat-card stat-featured">
+    <div class="stat-top">
+      <span class="stat-icon-wrap" aria-hidden="true">
+        <svg class="icon icon-sm" viewBox="0 0 24 24"><path d="M4 2v20l2-1 2 1 2-1 2 1 2-1 2 1 2-1 2 1V2l-2 1-2-1-2 1-2-1-2 1-2-1-2 1Z"/><path d="M8 7h8M8 11h8M8 15h4"/></svg>
+      </span>
+      <span class="stat-label">Factures ouvertes</span>
+    </div>
+    <div class="stat-value">{{ rows|length }}</div>
+    <div class="stat-trend"><span>Impayées ou partielles</span></div>
+  </article>
+  <article class="card stat-card">
+    <div class="stat-top">
+      <span class="stat-icon-wrap stat-icon-red" aria-hidden="true">
+        <svg class="icon icon-sm" viewBox="0 0 24 24"><rect width="20" height="14" x="2" y="5" rx="2"/><line x1="2" x2="22" y1="10" y2="10"/></svg>
+      </span>
+      <span class="stat-label">Reste à payer</span>
+    </div>
+    <div class="stat-value">{{ "%.2f"|format(ns.total_reste) }} <small>MAD</small></div>
+    <div class="stat-trend trend-down"><span>Solde global ouvert</span></div>
+  </article>
+  <article class="card stat-card">
+    <div class="stat-top">
+      <span class="stat-icon-wrap stat-icon-orange" aria-hidden="true">
+        <svg class="icon icon-sm" viewBox="0 0 24 24"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3Z"/><path d="M12 9v4M12 17h.01"/></svg>
+      </span>
+      <span class="stat-label">En retard</span>
+    </div>
+    <div class="stat-value">{{ ns.en_retard }}</div>
+    <div class="stat-trend trend-down"><span>Échéance dépassée</span></div>
+  </article>
+  <article class="card stat-card">
+    <div class="stat-top">
+      <span class="stat-icon-wrap stat-icon-green" aria-hidden="true">
+        <svg class="icon icon-sm" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="m9 12 2 2 4-4"/></svg>
+      </span>
+      <span class="stat-label">À venir</span>
+    </div>
+    <div class="stat-value">{{ ns.a_venir }}</div>
+    <div class="stat-trend trend-up"><span>Dans les délais</span></div>
+  </article>
+</section>
+
+<div class="dash-row-2" style="grid-template-columns:1fr 2.2fr;margin-bottom:0">
+  <!-- Real-data Donut Chart -->
+  <article class="card">
+    <header class="card-header">
+      <div>
+        <h2>Répartition des échéances</h2>
+        <p>Données réelles</p>
+      </div>
+    </header>
+    <div class="card-pad">
+      {% if rows|length > 0 %}
+      {% set pct_retard = ((ns.en_retard / rows|length) * 100)|round|int %}
+      {% set pct_avenir = 100 - pct_retard %}
+      <div class="ring-chart-wrap">
+        <div data-donut-chart='[{"label":"En retard","value":{{ ns.en_retard }},"color":"#F0314F"},{"label":"À venir","value":{{ ns.a_venir }},"color":"#FFB866"}]' data-center-value="{{ rows|length }}" data-center-sub="factures"></div>
+        <div class="chart-legend">
+          <div class="legend-item">
+            <span class="legend-dot" style="background:#F0314F"></span>
+            <div><strong>{{ pct_retard }}%</strong><span>En retard ({{ ns.en_retard }})</span></div>
+          </div>
+          <div class="legend-item">
+            <span class="legend-dot" style="background:#FFB866"></span>
+            <div><strong>{{ pct_avenir }}%</strong><span>À venir ({{ ns.a_venir }})</span></div>
+          </div>
+        </div>
+      </div>
+      {% else %}
+      <div class="empty-state">
+        <div class="empty-state-icon" style="background:var(--green-soft);color:var(--green-text)">
+          <svg class="icon icon-lg" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="m9 12 2 2 4-4"/></svg>
+        </div>
+        <strong>Tout est soldé</strong>
+        <p>Aucune facture impayée.</p>
+      </div>
+      {% endif %}
+    </div>
+  </article>
+
+  <!-- Invoices Table -->
+  <article class="card">
+    <header class="card-header">
+      <div>
+        <h2>Détail des factures</h2>
+        <p>Triées par date d'échéance la plus proche</p>
+      </div>
+      <span class="badge neutral">{{ rows|length }}</span>
+    </header>
+    <div class="table-wrap">
+      <table class="data-table">
+        <thead>
+          <tr>
+            <th>N° facture</th>
+            <th>Patient</th>
+            <th>Échéance</th>
+            <th>Total</th>
+            <th>Payé</th>
+            <th>Reste</th>
+            <th>Retard</th>
+          </tr>
+        </thead>
+        <tbody>
+        {% set avatar_colors = ['avatar-blue','avatar-green','avatar-orange','avatar-purple','avatar-teal'] %}
+        {% for r in rows %}
+        <tr>
+          <td><strong>{{ r.numero }}</strong><div style="color:var(--text-secondary);font-size:11.5px">{{ r.date_emission }}</div></td>
+          <td>
+            <div class="cell-person">
+              <span class="avatar avatar-sm {{ avatar_colors[loop.index0 % 5] }}">{{ r.prenom[0]|upper }}{{ r.nom[0]|upper }}</span>
+              <div>
+                <strong>{{ r.nom }} {{ r.prenom }}</strong>
+                <small>{{ r.numero_dossier }}</small>
+              </div>
+            </div>
+          </td>
+          <td>{{ r.date_echeance }}</td>
+          <td>{{ r.total }} MAD</td>
+          <td>{{ r.total_paye }} MAD</td>
+          <td><strong style="color:var(--red)">{{ r.reste_a_payer }} MAD</strong></td>
+          <td>
+            {% if r.jours_retard > 0 %}
+            <span class="badge danger">{{ r.jours_retard }} j</span>
+            {% else %}
+            <span class="badge warning">À venir</span>
+            {% endif %}
+          </td>
+        </tr>
+        {% else %}
+        <tr>
+          <td colspan="7">
+            <div class="empty-state">
+              <div class="empty-state-icon">
+                <svg class="icon icon-lg" viewBox="0 0 24 24"><path d="M4 2v20l2-1 2 1 2-1 2 1 2-1 2 1 2-1 2 1V2l-2 1-2-1-2 1-2-1-2 1-2-1-2 1Z"/></svg>
+              </div>
+              <strong>Aucune facture impayée</strong>
+              <p>Tous les dossiers patients sont à jour de paiement.</p>
+            </div>
+          </td>
+        </tr>
+        {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </article>
+</div>
+{% endblock %}

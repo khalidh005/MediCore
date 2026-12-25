@@ -1,0 +1,134 @@
+{% extends "base.html" %}
+{% block title %}Planning — MediCore{% endblock %}
+{% block content %}
+{% set nb_planifie = rows|selectattr('statut', 'equalto', 'planifie')|list|length %}
+{% set nb_confirme = rows|selectattr('statut', 'equalto', 'confirme')|list|length %}
+{% set nb_termine = rows|selectattr('statut', 'equalto', 'termine')|list|length %}
+
+<div class="page-header">
+  <div>
+    <h1>Planning des rendez-vous</h1>
+    <p>Consultation quotidienne du planning médical par praticien</p>
+  </div>
+  {% if session.role in ('admin','secretaire') %}
+  <a class="btn btn-primary" href="{{ url_for('nouveau_rdv', medecin_id=medecin_id, date=jour) }}">
+    <svg class="icon icon-sm" viewBox="0 0 24 24"><line x1="12" x2="12" y1="5" y2="19"/><line x1="5" x2="19" y1="12" y2="12"/></svg>
+    <span>Nouveau rendez-vous</span>
+  </a>
+  {% endif %}
+</div>
+
+<!-- Real-data mini stat strip -->
+<section class="stats-grid" aria-label="Résumé du planning">
+  <article class="card stat-card stat-featured">
+    <div class="stat-top">
+      <span class="stat-icon-wrap" aria-hidden="true">
+        <svg class="icon icon-sm" viewBox="0 0 24 24"><rect width="18" height="18" x="3" y="4" rx="2"/><line x1="16" x2="16" y1="2" y2="6"/><line x1="8" x2="8" y1="2" y2="6"/><line x1="3" x2="21" y1="10" y2="10"/></svg>
+      </span>
+      <span class="stat-label">Total du jour</span>
+    </div>
+    <div class="stat-value">{{ rows|length }}</div>
+    <div class="stat-trend"><span>Date sélectionnée : {{ jour }}</span></div>
+  </article>
+  <article class="card stat-card">
+    <div class="stat-top">
+      <span class="stat-icon-wrap stat-icon-orange" aria-hidden="true">
+        <svg class="icon icon-sm" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+      </span>
+      <span class="stat-label">Planifiés</span>
+    </div>
+    <div class="stat-value">{{ nb_planifie }}</div>
+    <div class="stat-trend"><span>En attente de confirmation</span></div>
+  </article>
+  <article class="card stat-card">
+    <div class="stat-top">
+      <span class="stat-icon-wrap stat-icon-blue" aria-hidden="true">
+        <svg class="icon icon-sm" viewBox="0 0 24 24"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>
+      </span>
+      <span class="stat-label">Confirmés</span>
+    </div>
+    <div class="stat-value">{{ nb_confirme }}</div>
+    <div class="stat-trend trend-up"><span>Prêts pour consultation</span></div>
+  </article>
+  <article class="card stat-card">
+    <div class="stat-top">
+      <span class="stat-icon-wrap stat-icon-green" aria-hidden="true">
+        <svg class="icon icon-sm" viewBox="0 0 24 24"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>
+      </span>
+      <span class="stat-label">Terminés</span>
+    </div>
+    <div class="stat-value">{{ nb_termine }}</div>
+    <div class="stat-trend trend-up"><span>Consultations clôturées</span></div>
+  </article>
+</section>
+
+<div class="card">
+  <div class="card-pad" style="border-bottom:1px solid var(--border-light)">
+    <form class="filter-form" method="get">
+      <select name="medecin_id" aria-label="Médecin" style="min-width:280px">
+        {% for m in medecins %}
+        <option value="{{ m.medecin_id }}" {% if m.medecin_id == medecin_id %}selected{% endif %}>Dr {{ m.nom }} {{ m.prenom }} — {{ m.specialite }}</option>
+        {% endfor %}
+      </select>
+      <input type="date" name="date" value="{{ jour }}" aria-label="Date" style="max-width:200px">
+      <button class="btn btn-primary" type="submit">
+        <svg class="icon icon-sm" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+        <span>Afficher</span>
+      </button>
+    </form>
+  </div>
+
+  <div class="table-wrap">
+    <table class="data-table">
+      <thead>
+        <tr>
+          <th>Horaire</th>
+          <th>Patient</th>
+          <th>Motif</th>
+          <th>Service</th>
+          <th>Statut</th>
+        </tr>
+      </thead>
+      <tbody>
+      {% set avatar_colors = ['avatar-blue','avatar-green','avatar-orange','avatar-purple','avatar-teal'] %}
+      {% for r in rows %}
+      <tr>
+        <td>
+          <strong>{{ r.debut }}</strong>
+          <div style="color:var(--text-secondary);font-size:11.5px">jusqu'à {{ r.fin }}</div>
+        </td>
+        <td>
+          <div class="cell-person">
+            <span class="avatar avatar-sm {{ avatar_colors[loop.index0 % 5] }}">{{ r.prenom[0]|upper }}{{ r.nom[0]|upper }}</span>
+            <div>
+              <strong>{{ r.nom }} {{ r.prenom }}</strong>
+              <small>{{ r.numero_dossier }}</small>
+            </div>
+          </div>
+        </td>
+        <td>{{ r.motif }}</td>
+        <td><span class="badge neutral">{{ r.service }}</span></td>
+        <td>
+          <span class="badge {% if r.statut == 'termine' %}success{% elif r.statut == 'annule' %}danger{% elif r.statut == 'confirme' %}success{% else %}warning{% endif %}">
+            {{ r.statut }}
+          </span>
+        </td>
+      </tr>
+      {% else %}
+      <tr>
+        <td colspan="5">
+          <div class="empty-state">
+            <div class="empty-state-icon">
+              <svg class="icon icon-lg" viewBox="0 0 24 24"><rect width="18" height="18" x="3" y="4" rx="2"/><line x1="16" x2="16" y1="2" y2="6"/><line x1="8" x2="8" y1="2" y2="6"/><line x1="3" x2="21" y1="10" y2="10"/></svg>
+            </div>
+            <strong>Aucun rendez-vous</strong>
+            <p>Aucun créneau trouvé pour ce médecin à la date du {{ jour }}.</p>
+          </div>
+        </td>
+      </tr>
+      {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}

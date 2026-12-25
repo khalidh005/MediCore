@@ -1,0 +1,17 @@
+{% extends "base.html" %}
+{% block title %}Accès refusé — MediCore{% endblock %}
+{% block content %}
+<div class="card card-pad" style="max-width:520px;margin:70px auto;text-align:center">
+  <div class="empty-state-icon" style="width:64px;height:64px;background:var(--red-soft);color:var(--red);margin-bottom:16px">
+    <svg class="icon icon-xl" viewBox="0 0 24 24"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="m15 9-6 6M9 9l6 6"/></svg>
+  </div>
+  <h1 style="margin:0 0 8px;font-size:24px;font-weight:700">Accès refusé</h1>
+  <p style="color:var(--text-secondary);margin:0 0 22px">
+    Votre rôle <span class="badge danger">{{ session.role }}</span> ne vous permet pas d'accéder à cette ressource.
+  </p>
+  <a class="btn btn-primary" href="{{ url_for('dashboard') }}">
+    <svg class="icon icon-sm" viewBox="0 0 24 24"><path d="m12 19-7-7 7-7"/><path d="M19 12H5"/></svg>
+    <span>Retour au tableau de bord</span>
+  </a>
+</div>
+{% endblock %}

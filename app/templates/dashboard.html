@@ -1,0 +1,321 @@
+{% extends "base.html" %}
+{% block title %}Tableau de bord — MediCore{% endblock %}
+{% block content %}
+
+<!-- Row 1: 4 Stat Cards (first one solid primary blue) -->
+<section class="stats-grid" aria-label="Indicateurs clés">
+  <article class="card stat-card stat-featured">
+    <div class="stat-top">
+      <span class="stat-icon-wrap" aria-hidden="true">
+        <svg class="icon icon-sm" viewBox="0 0 24 24"><path d="M4.8 2.3A.3.3 0 1 0 5 2H4a2 2 0 0 0-2 2v5a6 6 0 0 0 6 6v0a6 6 0 0 0 6-6V4a2 2 0 0 0-2-2h-1a.2.2 0 1 0 .3.3"/><path d="M8 15v1a6 6 0 0 0 6 6v0a6 6 0 0 0 6-6v-4"/><circle cx="20" cy="10" r="2"/></svg>
+      </span>
+      <span class="stat-label">Médecins actifs</span>
+    </div>
+    <div class="stat-value">{{ stats.medecins }}</div>
+    <div class="stat-trend">
+      <svg class="icon icon-sm" viewBox="0 0 24 24"><polyline points="22 7 13.5 15.5 8.5 10.5 2 17"/><polyline points="16 7 22 7 22 13"/></svg>
+      <span>Équipe médicale en exercice</span>
+    </div>
+  </article>
+
+  <article class="card stat-card">
+    <div class="stat-top">
+      <span class="stat-icon-wrap stat-icon-blue" aria-hidden="true">
+        <svg class="icon icon-sm" viewBox="0 0 24 24"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+      </span>
+      <span class="stat-label">Total patients</span>
+    </div>
+    <div class="stat-value">{{ stats.patients }}</div>
+    <div class="stat-trend trend-up">
+      <svg class="icon icon-sm" viewBox="0 0 24 24"><polyline points="22 7 13.5 15.5 8.5 10.5 2 17"/><polyline points="16 7 22 7 22 13"/></svg>
+      <span>Dossiers enregistrés (PostgreSQL)</span>
+    </div>
+  </article>
+
+  <article class="card stat-card">
+    <div class="stat-top">
+      <span class="stat-icon-wrap stat-icon-red" aria-hidden="true">
+        <svg class="icon icon-sm" viewBox="0 0 24 24"><rect width="20" height="14" x="2" y="5" rx="2"/><line x1="2" x2="22" y1="10" y2="10"/></svg>
+      </span>
+      <span class="stat-label">Reste à payer</span>
+    </div>
+    <div class="stat-value">{{ stats.montant_impaye }} <small>MAD</small></div>
+    <div class="stat-trend trend-down">
+      <svg class="icon icon-sm" viewBox="0 0 24 24"><polyline points="22 17 13.5 8.5 8.5 13.5 2 7"/><polyline points="16 17 22 17 22 11"/></svg>
+      <span><span class="trend-strong">{{ stats.factures_impayees }}</span> facture(s) impayée(s)</span>
+    </div>
+  </article>
+
+  <article class="card stat-card">
+    <div class="stat-top">
+      <span class="stat-icon-wrap stat-icon-green" aria-hidden="true">
+        <svg class="icon icon-sm" viewBox="0 0 24 24"><rect width="18" height="18" x="3" y="4" rx="2"/><line x1="16" x2="16" y1="2" y2="6"/><line x1="8" x2="8" y1="2" y2="6"/><line x1="3" x2="21" y1="10" y2="10"/></svg>
+      </span>
+      <span class="stat-label">Rendez-vous du jour</span>
+    </div>
+    <div class="stat-value">{{ stats.rdv_aujourdhui }}</div>
+    <div class="stat-trend trend-up">
+      <svg class="icon icon-sm" viewBox="0 0 24 24"><polyline points="22 7 13.5 15.5 8.5 10.5 2 17"/><polyline points="16 7 22 7 22 13"/></svg>
+      <span>Planifiés ou confirmés aujourd'hui</span>
+    </div>
+  </article>
+</section>
+
+<!-- Row 2: Appointments summary, Activity breakdown, Concentric Ring Chart -->
+<section class="dash-row-2">
+  <article class="card" style="display:flex;flex-direction:column">
+    <header class="card-header">
+      <div>
+        <h2>Rendez-vous</h2>
+      </div>
+      {% if session.role in ('admin','medecin','secretaire') %}
+      <a class="card-link" href="{{ url_for('planning') }}">Voir tout</a>
+      {% endif %}
+    </header>
+    <div class="card-pad" style="flex:1;display:flex;flex-direction:column;justify-content:space-between">
+      <div>
+        <div class="people-item" style="background:var(--bg);border-radius:14px;padding:14px 16px;border:0;margin-bottom:14px">
+          <div class="avatar avatar-md avatar-blue">
+            <svg class="icon" viewBox="0 0 24 24"><rect width="18" height="18" x="3" y="4" rx="2"/><line x1="16" x2="16" y1="2" y2="6"/><line x1="8" x2="8" y1="2" y2="6"/><line x1="3" x2="21" y1="10" y2="10"/></svg>
+          </div>
+          <div class="people-info">
+            <strong>Planning d'aujourd'hui</strong>
+            <span>Rendez-vous planifiés et confirmés</span>
+          </div>
+          <div class="people-meta">
+            <strong style="font-size:24px;color:var(--primary)">{{ stats.rdv_aujourdhui }}</strong>
+          </div>
+        </div>
+
+        <div class="people-list">
+          <div class="people-item">
+            <div class="avatar avatar-sm avatar-green">
+              <svg class="icon icon-sm" viewBox="0 0 24 24"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/></svg>
+            </div>
+            <div class="people-info">
+              <strong>Répertoire patients</strong>
+              <span>Accéder aux dossiers administratifs &amp; médicaux</span>
+            </div>
+            <div class="people-meta">
+              <small>Total</small>
+              <strong>{{ stats.patients }}</strong>
+            </div>
+          </div>
+          <div class="people-item">
+            <div class="avatar avatar-sm avatar-purple">
+              <svg class="icon icon-sm" viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/><path d="M16 13H8M16 17H8M10 9H8"/></svg>
+            </div>
+            <div class="people-info">
+              <strong>Consultations MongoDB</strong>
+              <span>{% if consultations is not none %}Documents médicaux enregistrés{% else %}Indisponible pour ce rôle ou hors ligne{% endif %}</span>
+            </div>
+            <div class="people-meta">
+              <small>Total</small>
+              <strong>{% if consultations is not none %}{{ consultations }}{% else %}—{% endif %}</strong>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+    {% if session.role in ('admin','medecin','secretaire') %}
+    <a class="card-footer-link" href="{{ url_for('planning') }}">
+      <span>Ouvrir le planning des rendez-vous</span>
+      <svg class="icon icon-sm" viewBox="0 0 24 24"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg>
+    </a>
+    {% endif %}
+  </article>
+
+  <article class="card">
+    <header class="card-header">
+      <div><h2>État du système</h2></div>
+      <span class="badge success">En ligne</span>
+    </header>
+    <div class="card-pad">
+      <div class="metric-list">
+        <div class="metric-row">
+          <span class="metric-dot-icon" style="background:var(--purple-soft);color:var(--purple)">
+            <svg class="icon icon-sm" viewBox="0 0 24 24"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/></svg>
+          </span>
+          <span class="metric-row-label">Patients</span>
+          <span class="metric-row-val">{{ stats.patients }}</span>
+        </div>
+        <div class="metric-row">
+          <span class="metric-dot-icon" style="background:var(--primary-soft);color:var(--primary)">
+            <svg class="icon icon-sm" viewBox="0 0 24 24"><path d="M4.8 2.3A.3.3 0 1 0 5 2H4a2 2 0 0 0-2 2v5a6 6 0 0 0 6 6v0a6 6 0 0 0 6-6V4a2 2 0 0 0-2-2h-1a.2.2 0 1 0 .3.3"/><path d="M8 15v1a6 6 0 0 0 6 6v0a6 6 0 0 0 6-6v-4"/><circle cx="20" cy="10" r="2"/></svg>
+          </span>
+          <span class="metric-row-label">Médecins actifs</span>
+          <span class="metric-row-val">{{ stats.medecins }}</span>
+        </div>
+        <div class="metric-row">
+          <span class="metric-dot-icon" style="background:var(--green-soft);color:var(--green-text)">
+            <svg class="icon icon-sm" viewBox="0 0 24 24"><rect width="18" height="18" x="3" y="4" rx="2"/><line x1="16" x2="16" y1="2" y2="6"/><line x1="8" x2="8" y1="2" y2="6"/><line x1="3" x2="21" y1="10" y2="10"/></svg>
+          </span>
+          <span class="metric-row-label">RDV du jour</span>
+          <span class="metric-row-val">{{ stats.rdv_aujourdhui }}</span>
+        </div>
+        <div class="metric-row">
+          <span class="metric-dot-icon" style="background:var(--red-soft);color:var(--red)">
+            <svg class="icon icon-sm" viewBox="0 0 24 24"><rect width="20" height="14" x="2" y="5" rx="2"/><line x1="2" x2="22" y1="10" y2="10"/></svg>
+          </span>
+          <span class="metric-row-label">Factures ouvertes</span>
+          <span class="metric-row-val">{{ stats.factures_impayees }}</span>
+        </div>
+        <div class="metric-row">
+          <span class="metric-dot-icon" style="background:var(--orange-soft);color:var(--orange-text)">
+            <svg class="icon icon-sm" viewBox="0 0 24 24"><path d="M21 12a9 9 0 0 0-9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/><path d="M3 12a9 9 0 0 0 9 9 9.75 9.75 0 0 0 6.74-2.74L21 16"/><path d="M16 16h5v5"/></svg>
+          </span>
+          <span class="metric-row-label">Sync en attente</span>
+          <span class="metric-row-val">{{ stats.sync_en_attente }}</span>
+        </div>
+      </div>
+    </div>
+  </article>
+
+  <article class="card dash-span-tablet">
+    <header class="card-header">
+      <div>
+        <h2>Services les plus visités</h2>
+      </div>
+      <span class="sample-tag" title="Aucune ventilation par service n'est transmise au tableau de bord">Données d'exemple</span>
+    </header>
+    <div class="card-pad">
+      <div class="ring-chart-wrap">
+        <div data-concentric-chart='[{"label":"Cardiologie","pct":60,"color":"#5CC92B"},{"label":"Neurologie","pct":30,"color":"#FFB866"},{"label":"Pédiatrie","pct":10,"color":"#4A7DFF"}]'></div>
+        <div class="chart-legend">
+          <div class="legend-item">
+            <span class="legend-dot" style="background:#5CC92B"></span>
+            <div><strong>60%</strong><span>Cardiologie</span></div>
+          </div>
+          <div class="legend-item">
+            <span class="legend-dot" style="background:#FFB866"></span>
+            <div><strong>30%</strong><span>Neurologie</span></div>
+          </div>
+          <div class="legend-item">
+            <span class="legend-dot" style="background:#4A7DFF"></span>
+            <div><strong>10%</strong><span>Pédiatrie</span></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </article>
+</section>
+
+<!-- Row 3: Smooth Line Chart, Alerts & Sync, Medical Team / Quick Actions -->
+<section class="dash-row-3">
+  <article class="card">
+    <header class="card-header">
+      <div>
+        <h2>Activité clinique</h2>
+      </div>
+      <span class="sample-tag" title="Aucune série temporelle n'est transmise au tableau de bord">Données d'exemple</span>
+    </header>
+    <div class="card-pad">
+      <div class="line-chart-stats">
+        <div class="line-stat-pill">
+          <span class="line-stat-bar" style="background:#4A7DFF"></span>
+          <span>Consultations</span>
+        </div>
+        <div class="line-stat-pill">
+          <span class="line-stat-bar" style="background:#FFB866"></span>
+          <span>Rendez-vous</span>
+        </div>
+      </div>
+      <div class="chart-container" data-line-chart='{"labels":["Lun","Mar","Mer","Jeu","Ven","Sam","Dim"],"series":[{"name":"Consultations","color":"#4A7DFF","dashed":true,"data":[24,32,29,44,58,41,63]},{"name":"Rendez-vous","color":"#FFB866","dashed":false,"data":[18,22,26,35,42,38,51]}]}'></div>
+    </div>
+  </article>
+
+  <article class="card">
+    <header class="card-header">
+      <div><h2>Alertes &amp; Rapports</h2></div>
+      {% if session.role in ('admin','medecin') %}
+      <a class="card-link" href="{{ url_for('statistiques') }}">Voir tout</a>
+      {% endif %}
+    </header>
+    <div class="card-pad">
+      {% if session.role == 'admin' and stats.sync_en_attente %}
+      <form class="alert-card" method="post" action="/sync/rejouer" style="margin-bottom:12px">
+        <span class="alert-icon alert-icon-orange">
+          <svg class="icon icon-sm" viewBox="0 0 24 24"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3Z"/><path d="M12 9v4M12 17h.01"/></svg>
+        </span>
+        <div class="alert-body">
+          <strong>{{ stats.sync_en_attente }} événement(s) de synchronisation en attente</strong>
+          <div class="alert-meta">
+            <span>Outbox PostgreSQL → MongoDB</span>
+            <button class="btn btn-primary btn-sm" type="submit">Rejouer</button>
+          </div>
+        </div>
+      </form>
+      {% endif %}
+
+      {% if session.role in ('admin','medecin') %}
+      <a class="alert-card" href="{{ url_for('statistiques') }}">
+        <span class="alert-icon alert-icon-blue">
+          <svg class="icon icon-sm" viewBox="0 0 24 24"><path d="M3 3v18h18"/><path d="m19 9-5 5-4-4-3 3"/></svg>
+        </span>
+        <div class="alert-body">
+          <strong>Statistiques médicales &amp; diagnostics CIM-10</strong>
+          <div class="alert-meta">
+            <span>{% if consultations is not none %}{{ consultations }} consultations{% else %}MongoDB{% endif %}</span>
+            <span class="alert-action">Voir le rapport →</span>
+          </div>
+        </div>
+      </a>
+      {% endif %}
+
+      {% if session.role in ('admin','facturation') %}
+      <a class="alert-card" href="{{ url_for('factures') }}">
+        <span class="alert-icon {% if stats.factures_impayees > 0 %}alert-icon-red{% else %}alert-icon-green{% endif %}">
+          <svg class="icon icon-sm" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M12 8v4M12 16h.01"/></svg>
+        </span>
+        <div class="alert-body">
+          <strong>
+            {% if stats.factures_impayees > 0 %}
+            {{ stats.factures_impayees }} facture(s) impayée(s) — {{ stats.montant_impaye }} MAD
+            {% else %}
+            Toutes les factures sont à jour
+            {% endif %}
+          </strong>
+          <div class="alert-meta">
+            <span>Suivi facturation</span>
+            <span class="alert-action">Ouvrir →</span>
+          </div>
+        </div>
+      </a>
+      {% endif %}
+    </div>
+  </article>
+
+  <article class="card dash-span-tablet" style="display:flex;flex-direction:column">
+    <header class="card-header">
+      <div><h2>Équipe médicale</h2></div>
+      <span class="badge">{{ stats.medecins }} actifs</span>
+    </header>
+    <div class="card-pad" style="flex:1;display:flex;flex-direction:column;justify-content:space-between;gap:16px">
+      <div style="display:flex;align-items:center;gap:14px">
+        <div class="avatar avatar-lg avatar-blue">
+          <svg class="icon icon-xl" viewBox="0 0 24 24"><path d="M4.8 2.3A.3.3 0 1 0 5 2H4a2 2 0 0 0-2 2v5a6 6 0 0 0 6 6v0a6 6 0 0 0 6-6V4a2 2 0 0 0-2-2h-1a.2.2 0 1 0 .3.3"/><path d="M8 15v1a6 6 0 0 0 6 6v0a6 6 0 0 0 6-6v-4"/><circle cx="20" cy="10" r="2"/></svg>
+        </div>
+        <div>
+          <strong style="display:block;font-size:32px;font-weight:700;line-height:1">{{ stats.medecins }}</strong>
+          <span style="font-size:13px;color:var(--text-secondary)">Médecins enregistrés</span>
+        </div>
+      </div>
+
+      <div style="display:flex;flex-direction:column;gap:8px">
+        {% if session.role in ('admin','medecin','secretaire') %}
+        <a class="btn btn-primary btn-block" href="{{ url_for('patients') }}">
+          <svg class="icon icon-sm" viewBox="0 0 24 24"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/></svg>
+          <span>Parcourir les patients</span>
+        </a>
+        {% endif %}
+        {% if session.role in ('admin','secretaire') %}
+        <a class="btn btn-outline btn-block" href="{{ url_for('nouveau_patient') }}">
+          <svg class="icon icon-sm" viewBox="0 0 24 24"><line x1="12" x2="12" y1="5" y2="19"/><line x1="5" x2="19" y1="12" y2="12"/></svg>
+          <span>Nouveau patient</span>
+        </a>
+        {% endif %}
+      </div>
+    </div>
+  </article>
+</section>
+{% endblock %}

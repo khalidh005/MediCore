@@ -1,0 +1,58 @@
+{% extends "base.html" %}
+{% block title %}Nouveau patient — MediCore{% endblock %}
+{% block content %}
+<div class="page-header">
+  <div>
+    <h1>Nouveau patient</h1>
+    <p>Créer le dossier administratif (PostgreSQL) et son dossier médical lié (MongoDB)</p>
+  </div>
+  <a class="btn btn-outline" href="{{ url_for('patients') }}">
+    <svg class="icon icon-sm" viewBox="0 0 24 24"><path d="m12 19-7-7 7-7"/><path d="M19 12H5"/></svg>
+    <span>Retour au répertoire</span>
+  </a>
+</div>
+
+<form class="card" method="post" style="max-width:860px">
+  <div class="form-section">
+    <h2>Informations personnelles</h2>
+    <p class="section-desc">Identité légale et informations cliniques de base du patient.</p>
+    <div class="form-grid">
+      <div class="field"><label for="nom">Nom *</label><input id="nom" name="nom" required placeholder="Nom de famille"></div>
+      <div class="field"><label for="prenom">Prénom *</label><input id="prenom" name="prenom" required placeholder="Prénom"></div>
+      <div class="field"><label for="cin">CIN *</label><input id="cin" name="cin" required placeholder="Numéro d'identité"></div>
+      <div class="field"><label for="date_naissance">Date de naissance *</label><input id="date_naissance" type="date" name="date_naissance" required></div>
+      <div class="field">
+        <label for="sexe">Sexe *</label>
+        <select id="sexe" name="sexe" required>
+          <option value="M">Masculin</option>
+          <option value="F">Féminin</option>
+        </select>
+      </div>
+      <div class="field">
+        <label for="groupe_sanguin">Groupe sanguin</label>
+        <select id="groupe_sanguin" name="groupe_sanguin">
+          {% for g in ['A+','A-','B+','B-','AB+','AB-','O+','O-'] %}<option>{{ g }}</option>{% endfor %}
+        </select>
+      </div>
+    </div>
+  </div>
+
+  <div class="form-section">
+    <h2>Coordonnées</h2>
+    <p class="section-desc">Moyens de contact utilisés pour le suivi et les rappels de rendez-vous.</p>
+    <div class="form-grid">
+      <div class="field"><label for="telephone">Téléphone</label><input id="telephone" name="telephone" type="tel" placeholder="+212 ..."></div>
+      <div class="field"><label for="email">Adresse électronique</label><input id="email" name="email" type="email" placeholder="patient@example.com"></div>
+      <div class="field full"><label for="adresse">Adresse</label><textarea id="adresse" name="adresse" style="min-height:80px" placeholder="Adresse complète"></textarea></div>
+    </div>
+  </div>
+
+  <div class="form-actions">
+    <a class="btn btn-outline" href="{{ url_for('patients') }}">Annuler</a>
+    <button class="btn btn-primary" type="submit">
+      <svg class="icon icon-sm" viewBox="0 0 24 24"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><line x1="19" x2="19" y1="8" y2="14"/><line x1="22" x2="16" y1="11" y2="11"/></svg>
+      <span>Créer le patient</span>
+    </button>
+  </div>
+</form>
+{% endblock %}

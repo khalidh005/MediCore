@@ -1,0 +1,194 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>{% block title %}MediCore{% endblock %}</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="{{ url_for('static', filename='styles.css') }}">
+</head>
+<body{% if not session.login %} class="login-page"{% endif %}>
+{% if session.login %}
+<aside class="sidebar" aria-label="Navigation principale">
+  <a class="brand" href="{{ url_for('dashboard') }}">
+    <span class="brand-mark" aria-hidden="true">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M12 6v12M6 12h12"/>
+        <rect x="3" y="3" width="18" height="18" rx="5"/>
+      </svg>
+    </span>
+    <span class="brand-text">
+      <strong>MediCore</strong>
+      <span>Dossier hospitalier</span>
+    </span>
+  </a>
+
+  <nav class="sidebar-nav">
+    <a class="nav-link {% if request.path == '/' %}active{% endif %}" href="{{ url_for('dashboard') }}">
+      <svg class="icon" viewBox="0 0 24 24"><rect width="7" height="7" x="3" y="3" rx="1.5"/><rect width="7" height="7" x="14" y="3" rx="1.5"/><rect width="7" height="7" x="14" y="14" rx="1.5"/><rect width="7" height="7" x="3" y="14" rx="1.5"/></svg>
+      <span>Tableau de bord</span>
+    </a>
+
+    {% if session.role in ('admin','medecin','secretaire') %}
+    <a class="nav-link {% if request.path.startswith('/patients') and request.path != '/patients/nouveau' %}active{% endif %}" href="{{ url_for('patients') }}">
+      <svg class="icon" viewBox="0 0 24 24"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+      <span>Patients</span>
+    </a>
+    {% endif %}
+
+    {% if session.role in ('admin','secretaire') %}
+    <a class="nav-link {% if request.path == '/patients/nouveau' %}active{% endif %}" href="{{ url_for('nouveau_patient') }}">
+      <svg class="icon" viewBox="0 0 24 24"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><line x1="19" x2="19" y1="8" y2="14"/><line x1="22" x2="16" y1="11" y2="11"/></svg>
+      <span>Nouveau patient</span>
+    </a>
+    {% endif %}
+
+    {% if session.role in ('admin','medecin','secretaire') %}
+    <a class="nav-link {% if request.path.startswith('/planning') %}active{% endif %}" href="{{ url_for('planning') }}">
+      <svg class="icon" viewBox="0 0 24 24"><rect width="18" height="18" x="3" y="4" rx="2"/><line x1="16" x2="16" y1="2" y2="6"/><line x1="8" x2="8" y1="2" y2="6"/><line x1="3" x2="21" y1="10" y2="10"/><path d="M8 14h.01M12 14h.01M16 14h.01M8 18h.01M12 18h.01"/></svg>
+      <span>Rendez-vous</span>
+    </a>
+    {% endif %}
+
+    {% if session.role in ('admin','secretaire') %}
+    <a class="nav-link {% if request.path == '/rendez-vous/nouveau' %}active{% endif %}" href="{{ url_for('nouveau_rdv') }}">
+      <svg class="icon" viewBox="0 0 24 24"><rect width="18" height="18" x="3" y="4" rx="2"/><line x1="16" x2="16" y1="2" y2="6"/><line x1="8" x2="8" y1="2" y2="6"/><line x1="3" x2="21" y1="10" y2="10"/><line x1="12" x2="12" y1="14" y2="18"/><line x1="10" x2="14" y1="16" y2="16"/></svg>
+      <span>Nouveau rendez-vous</span>
+    </a>
+    {% endif %}
+
+    {% if session.role in ('admin','facturation') %}
+    <a class="nav-link {% if request.path.startswith('/factures') %}active{% endif %}" href="{{ url_for('factures') }}">
+      <svg class="icon" viewBox="0 0 24 24"><path d="M4 2v20l2-1 2 1 2-1 2 1 2-1 2 1 2-1 2 1V2l-2 1-2-1-2 1-2-1-2 1-2-1-2 1Z"/><path d="M8 7h8M8 11h8M8 15h4"/></svg>
+      <span>Facturation</span>
+    </a>
+    {% endif %}
+
+    {% if session.role in ('admin','medecin') %}
+    <a class="nav-link {% if request.path.startswith('/statistiques') %}active{% endif %}" href="{{ url_for('statistiques') }}">
+      <svg class="icon" viewBox="0 0 24 24"><path d="M3 3v18h18"/><path d="m19 9-5 5-4-4-3 3"/></svg>
+      <span>Statistiques</span>
+    </a>
+    {% endif %}
+  </nav>
+
+  <div class="sidebar-footer">
+    <a class="nav-link logout-link" href="{{ url_for('logout') }}">
+      <svg class="icon" viewBox="0 0 24 24"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" x2="9" y1="12" y2="12"/></svg>
+      <span>Déconnexion</span>
+    </a>
+  </div>
+</aside>
+<div class="mobile-overlay" aria-hidden="true"></div>
+
+<header class="topbar">
+  <button class="mobile-toggle" type="button" aria-label="Ouvrir le menu">
+    <svg class="icon" viewBox="0 0 24 24"><line x1="4" x2="20" y1="6" y2="6"/><line x1="4" x2="20" y1="12" y2="12"/><line x1="4" x2="20" y1="18" y2="18"/></svg>
+  </button>
+
+  <div class="search-wrap">
+    <span class="search-icon" aria-hidden="true">
+      <svg class="icon icon-sm" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+    </span>
+    <input id="global-search" type="search" placeholder="Rechercher un patient (nom, dossier, CIN)…" aria-label="Recherche globale">
+  </div>
+
+  <div class="topbar-spacer"></div>
+
+  <div class="topbar-actions">
+    <div class="dropdown-wrap">
+      <button class="icon-btn" type="button" data-dropdown="notif-popover" aria-label="Notifications">
+        <svg class="icon" viewBox="0 0 24 24"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></svg>
+        {% if stats is defined and stats.sync_en_attente %}
+        <span class="notif-badge">{{ stats.sync_en_attente }}</span>
+        {% elif stats is defined and stats.factures_impayees %}
+        <span class="notif-badge">{{ stats.factures_impayees if stats.factures_impayees < 99 else '99+' }}</span>
+        {% else %}
+        <span class="notif-badge" aria-hidden="true" style="min-width:10px;height:10px;padding:0;top:7px;right:7px"></span>
+        {% endif %}
+      </button>
+      <div class="popover popover-wide" id="notif-popover">
+        <div class="popover-header">
+          <strong>Notifications</strong>
+          <span class="badge neutral">MediCore</span>
+        </div>
+        {% if stats is defined and stats.sync_en_attente %}
+        <div class="notif-item">
+          <span class="alert-icon alert-icon-orange" style="width:32px;height:32px">
+            <svg class="icon icon-sm" viewBox="0 0 24 24"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3Z"/><path d="M12 9v4M12 17h.01"/></svg>
+          </span>
+          <div>
+            <strong>Synchronisation en attente</strong>
+            <span>{{ stats.sync_en_attente }} événement(s) à rejouer vers MongoDB.</span>
+          </div>
+        </div>
+        {% endif %}
+        {% if stats is defined and stats.factures_impayees %}
+        <div class="notif-item">
+          <span class="alert-icon alert-icon-red" style="width:32px;height:32px">
+            <svg class="icon icon-sm" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M12 8v4M12 16h.01"/></svg>
+          </span>
+          <div>
+            <strong>Factures impayées</strong>
+            <span>{{ stats.factures_impayees }} facture(s) ouverte(s) ({{ stats.montant_impaye }} MAD).</span>
+          </div>
+        </div>
+        {% endif %}
+        <div class="notif-item">
+          <span class="alert-icon alert-icon-blue" style="width:32px;height:32px">
+            <svg class="icon icon-sm" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4M12 8h.01"/></svg>
+          </span>
+          <div>
+            <strong>Système opérationnel</strong>
+            <span>PostgreSQL &amp; MongoDB connectés pour votre session.</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="dropdown-wrap">
+      <button class="lang-btn" type="button" data-dropdown="lang-popover" aria-label="Changer de langue">
+        <span class="lang-flag" id="lang-current-flag">FR</span>
+        <span class="lang-label" id="lang-current-label">Français</span>
+        <svg class="icon icon-sm" viewBox="0 0 24 24" style="color:var(--text-secondary)"><path d="m6 9 6 6 6-6"/></svg>
+      </button>
+      <div class="popover" id="lang-popover" style="min-width:160px">
+        <button class="popover-item active" type="button" data-lang-choice="FR" data-lang-label="Français">
+          <span class="lang-flag">FR</span> Français
+        </button>
+        <button class="popover-item" type="button" data-lang-choice="EN" data-lang-label="English">
+          <span class="lang-flag">EN</span> English
+        </button>
+      </div>
+    </div>
+
+    <div class="profile">
+      <div class="avatar avatar-blue">{{ session.login[0]|upper }}</div>
+      <div class="profile-meta">
+        <strong>{{ session.login }}</strong>
+        <span>{{ session.role }}</span>
+      </div>
+    </div>
+  </div>
+</header>
+{% endif %}
+
+<main class="{% if not session.login %}login-card-wrap{% else %}main{% endif %}">
+  {% for cat, msg in get_flashed_messages(with_categories=true) %}
+  <div class="{{ cat }}" role="status">
+    {% if cat == 'ok' %}
+    <svg class="icon icon-sm" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="m9 12 2 2 4-4"/></svg>
+    {% else %}
+    <svg class="icon icon-sm" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M12 8v4M12 16h.01"/></svg>
+    {% endif %}
+    <span>{{ msg }}</span>
+  </div>
+  {% endfor %}
+  {% block content %}{% endblock %}
+</main>
+
+<script src="{{ url_for('static', filename='app.js') }}"></script>
+</body>
+</html>

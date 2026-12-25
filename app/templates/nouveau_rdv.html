@@ -1,0 +1,76 @@
+{% extends "base.html" %}
+{% block title %}Nouveau rendez-vous — MediCore{% endblock %}
+{% block content %}
+<div class="page-header">
+  <div>
+    <h1>Nouveau rendez-vous</h1>
+    <p>Planifier un créneau administratif dans PostgreSQL (sans modification de MongoDB)</p>
+  </div>
+  <a class="btn btn-outline" href="{{ url_for('planning', medecin_id=form.medecin_id, date=form.date) }}">
+    <svg class="icon icon-sm" viewBox="0 0 24 24"><path d="m12 19-7-7 7-7"/><path d="M19 12H5"/></svg>
+    <span>Retour au planning</span>
+  </a>
+</div>
+
+<form class="card" method="post" style="max-width:860px">
+  <div class="form-section">
+    <h2>Patient et médecin</h2>
+    <p class="section-desc">Le service est déduit automatiquement du médecin sélectionné.</p>
+    <div class="form-grid">
+      <div class="field">
+        <label for="numero_dossier">N° de dossier patient *</label>
+        <input id="numero_dossier" name="numero_dossier" required
+               value="{{ form.numero_dossier }}"
+               placeholder="Ex. PAT-2026-0042" autocomplete="off">
+      </div>
+      <div class="field">
+        <label for="medecin_id">Médecin *</label>
+        <select id="medecin_id" name="medecin_id" required>
+          {% for m in medecins %}
+          <option value="{{ m.medecin_id }}" {% if form.medecin_id|string == m.medecin_id|string %}selected{% endif %}>
+            Dr {{ m.nom }} {{ m.prenom }} — {{ m.specialite }} ({{ m.service_nom }})
+          </option>
+          {% endfor %}
+        </select>
+      </div>
+    </div>
+  </div>
+
+  <div class="form-section">
+    <h2>Horaire et motif</h2>
+    <p class="section-desc">Les chevauchements avec un rendez-vous actif du même médecin sont automatiquement refusés.</p>
+    <div class="form-grid">
+      <div class="field">
+        <label for="date">Date *</label>
+        <input id="date" type="date" name="date" required value="{{ form.date }}">
+      </div>
+      <div class="field">
+        <label for="heure">Heure de début *</label>
+        <input id="heure" type="time" name="heure" required value="{{ form.heure }}">
+      </div>
+      <div class="field">
+        <label for="duree">Durée *</label>
+        <select id="duree" name="duree" required>
+          {% for d in durees %}
+          <option value="{{ d }}" {% if form.duree|string == d|string %}selected{% endif %}>{{ d }} minutes</option>
+          {% endfor %}
+        </select>
+      </div>
+      <div class="field full">
+        <label for="motif">Motif de la consultation *</label>
+        <input id="motif" name="motif" required maxlength="200"
+               value="{{ form.motif }}"
+               placeholder="Ex. Consultation de suivi cardiologique">
+      </div>
+    </div>
+  </div>
+
+  <div class="form-actions">
+    <a class="btn btn-outline" href="{{ url_for('planning') }}">Annuler</a>
+    <button class="btn btn-primary" type="submit">
+      <svg class="icon icon-sm" viewBox="0 0 24 24"><rect width="18" height="18" x="3" y="4" rx="2"/><line x1="16" x2="16" y1="2" y2="6"/><line x1="8" x2="8" y1="2" y2="6"/><line x1="3" x2="21" y1="10" y2="10"/><line x1="12" x2="12" y1="14" y2="18"/><line x1="10" x2="14" y1="16" y2="16"/></svg>
+      <span>Planifier le rendez-vous</span>
+    </button>
+  </div>
+</form>
+{% endblock %}

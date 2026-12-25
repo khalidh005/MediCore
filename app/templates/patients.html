@@ -1,0 +1,95 @@
+{% extends "base.html" %}
+{% block title %}Patients — MediCore{% endblock %}
+{% block content %}
+<div class="page-header">
+  <div>
+    <h1>Répertoire des patients</h1>
+    <p>Consultation et gestion des dossiers administratifs</p>
+  </div>
+  {% if session.role in ('admin','secretaire') %}
+  <a class="btn btn-primary" href="{{ url_for('nouveau_patient') }}">
+    <svg class="icon icon-sm" viewBox="0 0 24 24"><line x1="12" x2="12" y1="5" y2="19"/><line x1="5" x2="19" y1="12" y2="12"/></svg>
+    <span>Nouveau patient</span>
+  </a>
+  {% endif %}
+</div>
+
+<div class="card">
+  <div class="card-pad" style="border-bottom:1px solid var(--border-light)">
+    <div class="toolbar">
+      <form class="filter-form" method="get" style="flex:1;max-width:540px">
+        <input name="q" value="{{ q }}" placeholder="Nom, prénom, n° dossier ou CIN" aria-label="Rechercher un patient">
+        <button class="btn btn-primary" type="submit">
+          <svg class="icon icon-sm" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+          <span>Rechercher</span>
+        </button>
+        {% if q %}
+        <a class="btn btn-outline" href="{{ url_for('patients') }}">Réinitialiser</a>
+        {% endif %}
+      </form>
+      <span class="badge neutral">{{ patients|length }} résultat(s)</span>
+    </div>
+  </div>
+
+  <div class="table-wrap">
+    <table class="data-table">
+      <thead>
+        <tr>
+          <th>Dossier</th>
+          <th>Patient</th>
+          <th>Date de naissance</th>
+          <th>Sexe</th>
+          <th>Téléphone</th>
+          <th style="text-align:right">Action</th>
+        </tr>
+      </thead>
+      <tbody>
+      {% set avatar_colors = ['avatar-blue','avatar-green','avatar-orange','avatar-purple','avatar-teal'] %}
+      {% for p in patients %}
+      <tr>
+        <td><span class="badge">{{ p.numero_dossier }}</span></td>
+        <td>
+          <div class="cell-person">
+            <span class="avatar avatar-sm {{ avatar_colors[loop.index0 % 5] }}">{{ p.prenom[0]|upper }}{{ p.nom[0]|upper }}</span>
+            <div>
+              <strong>{{ p.nom }} {{ p.prenom }}</strong>
+              <small>{{ p.numero_dossier }}</small>
+            </div>
+          </div>
+        </td>
+        <td>{{ p.date_naissance }}</td>
+        <td>
+          {% if p.sexe == 'M' %}
+          <span class="badge neutral">Masculin</span>
+          {% elif p.sexe == 'F' %}
+          <span class="badge purple">Féminin</span>
+          {% else %}
+          <span class="badge neutral">{{ p.sexe }}</span>
+          {% endif %}
+        </td>
+        <td>{{ p.telephone or '—' }}</td>
+        <td style="text-align:right">
+          <a class="btn btn-soft btn-sm" href="{{ url_for('patient_detail', patient_id=p.patient_id) }}">
+            <span>Ouvrir</span>
+            <svg class="icon icon-sm" viewBox="0 0 24 24"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg>
+          </a>
+        </td>
+      </tr>
+      {% else %}
+      <tr>
+        <td colspan="6">
+          <div class="empty-state">
+            <div class="empty-state-icon">
+              <svg class="icon icon-lg" viewBox="0 0 24 24"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/></svg>
+            </div>
+            <strong>Aucun patient trouvé</strong>
+            <p>{% if q %}Aucun résultat pour « {{ q }} ». Essayez une autre recherche.{% else %}Aucun dossier patient enregistré pour le moment.{% endif %}</p>
+          </div>
+        </td>
+      </tr>
+      {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}

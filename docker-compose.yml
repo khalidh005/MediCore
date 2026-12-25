@@ -1,0 +1,62 @@
+# Dossier patient hospitalier — PostgreSQL + MongoDB + Flask
+# Lancement : docker compose up --build
+# Puis (une fois) : docker compose exec app python scripts/init_db.py
+#                   docker compose exec app python scripts/seed.py --reset
+# Interface : http://localhost:5000  (admin / admin123)
+services:
+  postgres:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_DB: hopital
+      POSTGRES_USER: hopital
+      POSTGRES_PASSWORD: hopital_demo
+    ports:
+      - "5432:5432"
+    volumes:
+      - pg_data:/var/lib/postgresql/data
+      # Schéma + rôles appliqués automatiquement au premier démarrage
+      - ./db/postgres/01_schema.sql:/docker-entrypoint-initdb.d/01_schema.sql:ro
+      - ./db/postgres/02_roles.sql:/docker-entrypoint-initdb.d/02_roles.sql:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U hopital -d hopital"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+  mongo:
+    image: mongo:7
+    command: ["mongod", "--auth"]
+    environment:
+      MONGO_INITDB_ROOT_USERNAME: root
+      MONGO_INITDB_ROOT_PASSWORD: root_demo
+      MONGO_INITDB_DATABASE: hopital
+    ports:
+      - "27017:27017"
+    volumes:
+      - mongo_data:/data/db
+    healthcheck:
+      test: ["CMD", "mongosh", "--quiet", "--eval", "db.adminCommand('ping')"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+  app:
+    build: .
+    environment:
+      DATABASE_URL: postgresql://hopital:hopital_demo@postgres:5432/hopital
+      # Compte applicatif créé par db/mongo/03_roles.js ; avant son
+      # exécution, utiliser root (voir README, étape 3).
+      MONGO_URI: mongodb://root:root_demo@mongo:27017/hopital?authSource=admin
+      MONGO_DB: hopital
+      FLASK_SECRET_KEY: changez-cette-cle-en-production
+    ports:
+      - "5000:5000"
+    depends_on:
+      postgres:
+        condition: service_healthy
+      mongo:
+        condition: service_healthy
+
+volumes:
+  pg_data:
+  mongo_data:
